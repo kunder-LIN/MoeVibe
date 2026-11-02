@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "version": "0.4.0-alpha.19",
+  "sha256": "75fe67a9187f7b390e4a0c96a7d87f8ae6c326356e9a6b62740b19895b82d02d",
+  "bytes": 38586,
+  "platform": "Windows/Linux",
+  "node_minimum": 24,
+  "files": {
+    "moevibe.mjs": "f49ddf198577bab6c65cc5a89fabca79baf941db606d029551642bcc26e7c21b",
+    "lib/client.mjs": "1f7fa3271e7e2acf96ee259a2b100627fee81a51e3b7e99bec7f7fa85b0dfabc",
+    "lib/login.mjs": "4a6e678524447da42ef925fe330e92593277f400342e0d9d36bb7e720c4a399a",
+    "lib/plugin-upload.mjs": "359b6b91e738706753d708197326d50d06c5a88ef4aa37b5966e91597ead3acc",
+    "lib/vault.mjs": "d80dfe48e1531cf535e06395236f88c5a83fc2537fb40664e0e4c71f9ec5b415",
+    "lib/dpapi.ps1": "52231ad651b865653e72dbe7fadca144baed15c9a9c468ef3152a15ef379d3cc",
+    "lib/linux-vault.mjs": "32e965d00d1db0ab6ea881540d6a588b5a27e2595540dae6a4ecc043cb3d4df2",
+    "lib/linux-lock.py": "612a094d77e6eab2ebe3d041729d189754d37cecf5abfd607ac8b0e80a27c87a",
+    "lib/device-login.mjs": "e3b221cf45fc5f5bb9dbf2240bc4760d2ea86bfd91b5800270446ec96374499a",
+    "README.zh-TW.md": "c0dbad3def2a3a03932cec37940b1ebc6f72345ca454bdd5b192ea08df7c194d",
+    "README_DOT.zh-TW.md": "9a5398492fdb758d9636478b653a79ce33d67e6642b396a7a80d223f891650a1",
+    "LICENSE": "e9497a8eebe7e29e0c712c322c178345dacebb2c1f58e00385fe97b9372a75b6"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "mode": "production",
+  "host": "127.0.0.1",
+  "port": 3333,
+  "origin": "https://bridge.example.com",
+  "audience": "https://bridge.example.com/mcp",
+  "issuer": "https://identity.example.com/",
+  "jwksUrl": "https://identity.example.com/.well-known/jwks.json",
+  "sites": [
+    {
+      "id": "my-wordpress",
+      "name": "My WordPress",
+      "url": "https://www.example.com",
+      "adapter": "wordpress",
+      "usernameEnv": "MOEART_WP_USERNAME",
+      "passwordEnv": "MOEART_WP_APPLICATION_PASSWORD"
+    }
+  ],
+  "bindings": [
+    {
+      "subject": "replace-with-provider-subject",
+      "siteId": "my-wordpress",
+      "scopes": ["read", "content:draft", "media:read"],
+      "approvalMode": "ask"
+    }
+  ],
+  "revokedJtis": []
+}

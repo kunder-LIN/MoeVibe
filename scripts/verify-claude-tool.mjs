@@ -1,0 +1,35 @@
+// One actual Claude Code model turn, restricted to a synthetic read-only local MCP.
+import {spawn} from 'node:child_process';
+import {readFile,writeFile} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
+import {once} from 'node:events';
+const root=resolve(import.meta.dirname,'..');
+const latest=JSON.parse(await readFile(join(root,'.cache/wordpress-native/latest.json'),'utf8'));
+const state=JSON.parse(await readFile(join(latest.run,'state.json'),'utf8'));
+if(!state.client_read_access_token||!/^https:\/\/127\.0\.0\.1:\d+$/.test(state.url))throw Error('Disposable readonly fixture required');
+const version=(await readFile(join(root,'wordpress/moeart-site-bridge.php'),'utf8')).match(/^ \* Version: (.+)$/m)[1];
+const settingsFile=join(process.env.USERPROFILE,'.claude.json');
+const persistentMcp=async()=>{try{const data=JSON.parse(await readFile(settingsFile,'utf8'));return JSON.stringify({mcpServers:data.mcpServers,projects:Object.fromEntries(Object.entries(data.projects||{}).map(([p,v])=>[p,{mcpServers:v.mcpServers,enabledMcpjsonServers:v.enabledMcpjsonServers,disabledMcpjsonServers:v.disabledMcpjsonServers}]))});}catch(e){if(e.code==='ENOENT')return null;throw e;}};
+const before=await persistentMcp();
+const config=join(latest.run,'claude-readonly-mcp.json');
+await writeFile(config,JSON.stringify({mcpServers:{moevibe:{type:'http',url:state.url+'/mcp',headers:{Authorization:'Bearer ${MOEVIBE_TEST_BEARER}'}}}}));
+const env={...process.env,MOEVIBE_TEST_BEARER:state.client_read_access_token,NODE_EXTRA_CA_CERTS:join(latest.run,'ca.pem'),SSL_CERT_FILE:join(latest.run,'ca.pem'),CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:'1'};
+delete env.CLAUDE_CONFIG_DIR;
+const args=['--print','--no-session-persistence','--output-format','stream-json','--verbose','--strict-mcp-config','--mcp-config',config,'--setting-sources','','--settings',JSON.stringify({disableAllHooks:true,enabledPlugins:{}}),'--tools','','--allowedTools','mcp__moevibe__inspect_site','--system-prompt','You are verifying one local WordPress MCP connection. Call mcp__moevibe__inspect_site exactly once with {}. Do not call other tools. Report the moevibe_version from that result in one sentence.','Verify the local MCP using the requested inspect_site call.'];
+const child=spawn(join(process.env.USERPROFILE,'.local/bin/claude.exe'),args,{cwd:latest.run,env,windowsHide:true,stdio:['ignore','pipe','pipe']});
+let stdout='',size=0;child.stdout.on('data',d=>{size+=d.length;if(size>2000000)child.kill();else stdout+=d;});child.stderr.on('data',()=>{});
+const timeout=setTimeout(()=>child.kill(),150000);const [code]=await once(child,'exit');clearTimeout(timeout);
+const events=stdout.split(/\r?\n/).filter(Boolean).flatMap(line=>{try{return [JSON.parse(line)];}catch{return [];}});
+const uses=events.flatMap(e=>e.message?.content||[]).filter(c=>c.type==='tool_use');
+const results=events.flatMap(e=>e.message?.content||[]).filter(c=>c.type==='tool_result');
+const matched=uses.filter(c=>c.name==='mcp__moevibe__inspect_site');
+let resultVersion=null;
+for(const result of results){if(!matched.some(c=>c.id===result.tool_use_id)||result.is_error)continue;
+  const text=typeof result.content==='string'?result.content:JSON.stringify(result.content);
+  const escaped=version.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(new RegExp('moevibe_version[\\\\" :]*'+escaped).test(text))resultVersion=version;
+}
+const report={checked_at:new Date().toISOString(),client:'Claude Code',scope:'Actual model-initiated MCP call against synthetic loopback WordPress; no cloud connector or production site.',plugin:version,exit_code:code,tool_calls:uses.map(c=>c.name),actual_tool_call:matched.length===1&&uses.length===1,tool_result_version:resultVersion,persistent_mcp_settings_unchanged:before===await persistentMcp(),session_persistence:false};
+report.passed=code===0&&report.actual_tool_call&&resultVersion===version&&report.persistent_mcp_settings_unchanged;
+await writeFile(join(root,`docs/evidence/claude-tool-${version}.json`),JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;

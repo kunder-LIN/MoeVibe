@@ -1,0 +1,16 @@
+*
+!Dockerfile
+!worker.py
+!build.cjs
+!build_worker.py
+!compiler/
+!compiler/node_modules/**
+!prepare_fixture.py
+!fixture/
+!fixture/wordpress/**
+**/wp-config.php
+**/.env*
+**/uploads/**
+**/*.sql
+**/*.key
+**/*.pem

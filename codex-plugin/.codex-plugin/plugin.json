@@ -1,0 +1,24 @@
+{
+  "name": "moevibe",
+  "version": "0.4.0-alpha.19",
+  "description": "Connect Codex to your own MoeVibe WordPress site with browser authorization, scoped tools and human approval.",
+  "author": { "name": "MoeVibe" },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "extensions": { "com.openai": { "onboardingSkill": "./skills/connect-wordpress/SKILL.md" } },
+  "interface": {
+    "displayName": "MoeVibe WordPress",
+    "shortDescription": "快速授權連接自己的 WordPress 網站",
+    "longDescription": "搭配 MoeVibe WordPress 外掛，透過瀏覽器授權連線、查看網站、準備草稿並追蹤核准結果。Windows／Linux 與 Node.js 24 以上；Linux 另需 Python 3 和私密金鑰檔。",
+    "developerName": "MoeVibe",
+    "category": "Productivity",
+    "brandColor": "#6C4AB6",
+    "brandColorDark": "#B69AF5",
+    "logo": "./assets/moevibe-icon.png",
+    "logoDark": "./assets/moevibe-icon.png",
+    "composerIcon": "./assets/moevibe-icon.png",
+    "composerIconDark": "./assets/moevibe-icon.png",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": ["用 MoeVibe 連接我的 WordPress 網站。", "查看我已連接網站的權限與版本。"]
+  }
+}

@@ -1,0 +1,6 @@
+# Local development only. Supply MOEVIBE_MCP_TOKEN in the Codex process environment.
+[mcp_servers.moevibe]
+url = "http://127.0.0.1:3333/mcp"
+bearer_token_env_var = "MOEVIBE_MCP_TOKEN"
+startup_timeout_sec = 20
+tool_timeout_sec = 60

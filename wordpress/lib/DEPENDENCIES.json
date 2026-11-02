@@ -1,0 +1,182 @@
+[
+  {
+    "name": "defuse/php-encryption",
+    "version": "v2.4.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/defuse/php-encryption.git",
+      "reference": "f53396c2d34225064647a05ca76c1da9d99e5828"
+    }
+  },
+  {
+    "name": "lcobucci/clock",
+    "version": "3.3.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/lcobucci/clock.git",
+      "reference": "db3713a61addfffd615b79bf0bc22f0ccc61b86b"
+    }
+  },
+  {
+    "name": "lcobucci/jwt",
+    "version": "5.6.1",
+    "license": [
+      "BSD-3-Clause"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/lcobucci/jwt.git",
+      "reference": "482760068e5a55a9045feddb3e2fc3f878cbd577"
+    }
+  },
+  {
+    "name": "league/event",
+    "version": "3.0.3",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/thephpleague/event.git",
+      "reference": "ec38ff7ea10cad7d99a79ac937fbcffb9334c210"
+    }
+  },
+  {
+    "name": "league/oauth2-server",
+    "version": "9.3.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/thephpleague/oauth2-server.git",
+      "reference": "d8e2f39f645a82b207bbac441694d6e6079357cb"
+    }
+  },
+  {
+    "name": "league/uri",
+    "version": "7.8.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/thephpleague/uri.git",
+      "reference": "08cf38e3924d4f56238125547b5720496fac8fd4"
+    }
+  },
+  {
+    "name": "league/uri-interfaces",
+    "version": "7.8.1",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/thephpleague/uri-interfaces.git",
+      "reference": "85d5c77c5d6d3af6c54db4a78246364908f3c928"
+    }
+  },
+  {
+    "name": "nyholm/psr7",
+    "version": "1.8.2",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/Nyholm/psr7.git",
+      "reference": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
+    }
+  },
+  {
+    "name": "paragonie/random_compat",
+    "version": "v9.99.100",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/paragonie/random_compat.git",
+      "reference": "996434e5492cb4c3edcb9168db6fbb1359ef965a"
+    }
+  },
+  {
+    "name": "psr/clock",
+    "version": "1.0.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/clock.git",
+      "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d"
+    }
+  },
+  {
+    "name": "psr/event-dispatcher",
+    "version": "1.0.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/event-dispatcher.git",
+      "reference": "dbefd12671e8a14ec7f180cab83036ed26714bb0"
+    }
+  },
+  {
+    "name": "psr/http-factory",
+    "version": "1.1.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/http-factory.git",
+      "reference": "2b4765fddfe3b508ac62f829e852b1501d3f6e8a"
+    }
+  },
+  {
+    "name": "psr/http-message",
+    "version": "2.0",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/http-message.git",
+      "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71"
+    }
+  },
+  {
+    "name": "psr/http-server-handler",
+    "version": "1.0.2",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/http-server-handler.git",
+      "reference": "84c4fb66179be4caaf8e97bd239203245302e7d4"
+    }
+  },
+  {
+    "name": "psr/http-server-middleware",
+    "version": "1.0.2",
+    "license": [
+      "MIT"
+    ],
+    "source": {
+      "type": "git",
+      "url": "https://github.com/php-fig/http-server-middleware.git",
+      "reference": "c1481f747daaa6a0782775cd6a8c26a1bf4a3829"
+    }
+  }
+]

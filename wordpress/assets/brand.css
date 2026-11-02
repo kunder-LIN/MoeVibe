@@ -1,0 +1,5 @@
+/* Shared MoeVibe identity. Only the owned menu entry and brand row are styled. */
+#adminmenu #toplevel_page_moeart-site-bridge .wp-menu-image img{width:20px;height:20px;object-fit:contain;padding:7px 0;opacity:1}
+.mv-brand{display:flex;align-items:center;gap:12px;margin:5px 0}
+.mv-brand>img{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain}
+@media(max-width:540px){.mv-brand{gap:10px}.mv-brand>img{width:40px;height:40px;flex-basis:40px}}

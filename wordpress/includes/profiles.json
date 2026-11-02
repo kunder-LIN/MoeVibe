@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "profile_version": "2026-11-02.1",
+  "profiles": [
+    {
+      "id": "read-only",
+      "label": "查看與診斷",
+      "inherits": null,
+      "add": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "B01",
+        "D01",
+        "D04",
+        "E01",
+        "E04",
+        "I02",
+        "J01",
+        "J07"
+      ]
+    },
+    {
+      "id": "content",
+      "label": "內容經營",
+      "inherits": "read-only",
+      "add": [
+        "B02",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "D02",
+        "D03",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "E02",
+        "E03",
+        "G08"
+      ]
+    },
+    {
+      "id": "management",
+      "label": "網站管理",
+      "inherits": "content",
+      "add": [
+        "B03",
+        "B11",
+        "E05",
+        "E06",
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "I01",
+        "I03",
+        "I04",
+        "I05",
+        "I06",
+        "I07",
+        "I08",
+        "J02",
+        "J03",
+        "J04",
+        "J05",
+        "J06",
+        "J09",
+        "F07",
+        "F08"
+      ]
+    },
+    {
+      "id": "developer",
+      "label": "進階",
+      "inherits": "management",
+      "add": [
+        "F09",
+        "G05",
+        "G06",
+        "G07",
+        "G09",
+        "G10",
+        "G11",
+        "G12",
+        "G13",
+        "G14",
+        "G15",
+        "G16",
+        "G17",
+        "G18",
+        "G19",
+        "G20",
+        "J08"
+      ]
+    },
+    {
+      "id": "full-access",
+      "label": "最高權限",
+      "inherits": "developer",
+      "all_implemented": true,
+      "add": []
+    }
+  ],
+  "excluded": {
+    "E07": "owner_only_secret_configuration",
+    "J10": "requires_separate_multi_site_authorization"
+  }
+}

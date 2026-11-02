@@ -1,0 +1,21 @@
+<?php
+
+declare (strict_types=1);
+namespace MoeVibeVendor\League\Event;
+
+use LogicException;
+use MoeVibeVendor\Psr\EventDispatcher\EventDispatcherInterface;
+use MoeVibeVendor\Psr\EventDispatcher\ListenerProviderInterface;
+class UnableToSubscribeListener extends LogicException
+{
+    public static function becauseTheListenerProviderDoesNotAcceptListeners(ListenerProviderInterface $configuredListenerProvider): UnableToSubscribeListener
+    {
+        $providerClass = get_class($configuredListenerProvider);
+        return new UnableToSubscribeListener("Unable to add listener because the configured listener provider {$providerClass} is not an instance of " . ListenerRegistry::class);
+    }
+    public static function becauseTheEventDispatcherDoesNotAcceptListeners(EventDispatcherInterface $configuredListenerProvider): UnableToSubscribeListener
+    {
+        $providerClass = get_class($configuredListenerProvider);
+        return new UnableToSubscribeListener("Unable to add listener because the internal dispatcher {$providerClass} is not an instance of " . ListenerRegistry::class);
+    }
+}

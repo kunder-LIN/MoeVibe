@@ -1,0 +1,16 @@
+{
+  "purpose": "Enable Chromium user-namespace sandbox while retaining a syscall deny-by-default policy",
+  "commit": "ae935a43d9e376e4759548f6b3c6905c7b282333",
+  "files": [
+    {
+      "file": "playwright-seccomp.json",
+      "source": "https://raw.githubusercontent.com/microsoft/playwright/ae935a43d9e376e4759548f6b3c6905c7b282333/utils/docker/seccomp_profile.json",
+      "sha256": "cc3e61cabda6bbc1e53e54d27ba4d55a9d3be829b6dd1a596f4a7b31b1cc7849"
+    },
+    {
+      "file": "PLAYWRIGHT-LICENSE",
+      "source": "https://raw.githubusercontent.com/microsoft/playwright/ae935a43d9e376e4759548f6b3c6905c7b282333/LICENSE",
+      "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb"
+    }
+  ]
+}

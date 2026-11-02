@@ -1,0 +1,830 @@
+[
+  {
+    "id": "A01",
+    "scope": "site:inspect",
+    "label": "網站、核心、PHP 與資料庫版本摘要",
+    "approval": "讀取",
+    "boundary": "管理用途的能力檢查；不含主機密碼、連線字串",
+    "phase": "P1",
+    "group": "A. 網站與套件盤點"
+  },
+  {
+    "id": "A02",
+    "scope": "plugins:read",
+    "label": "外掛清單、版本、啟用狀態、更新、來源",
+    "approval": "讀取",
+    "boundary": "對應核心 plugin 讀取檢查；標記 MU／drop-in 與資料新鮮度",
+    "phase": "P1",
+    "group": "A. 網站與套件盤點"
+  },
+  {
+    "id": "A03",
+    "scope": "themes:read",
+    "label": "佈景、父子佈景、版本、更新與啟用狀態",
+    "approval": "讀取",
+    "boundary": "核心 theme 讀取檢查；不可讀 license key",
+    "phase": "P1",
+    "group": "A. 網站與套件盤點"
+  },
+  {
+    "id": "A04",
+    "scope": "health:read",
+    "label": "健康、checksum 與錯誤摘要",
+    "approval": "讀取",
+    "boundary": "site health 能力＋輸出去識別；原始 log 不整包回傳",
+    "phase": "P1",
+    "group": "A. 網站與套件盤點"
+  },
+  {
+    "id": "B01",
+    "scope": "content:read:public",
+    "label": "公開內容列表、搜尋、閱讀",
+    "approval": "讀取",
+    "boundary": "公開欄位；密碼保護與私密內容不包含",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B02",
+    "scope": "content:read:drafts",
+    "label": "指定作者／範圍的草稿、待審與修訂",
+    "approval": "讀取",
+    "boundary": "目標 `read_post`／編修權限；不等同私人內容",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B03",
+    "scope": "content:read:private",
+    "label": "私人及受限內容",
+    "approval": "讀取",
+    "boundary": "`read_private_*`／物件權限；明示資料將提供 AI",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B04",
+    "scope": "content:create",
+    "label": "新增文章／頁面／核准 CPT 草稿",
+    "approval": "依模式",
+    "boundary": "對應 post type 的 create／edit 能力；預設 draft",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B05",
+    "scope": "content:write:drafts",
+    "label": "修改授權範圍內的既有草稿",
+    "approval": "依模式",
+    "boundary": "`edit_post`＋作者／狀態／欄位／revision；移除原文必核准",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B06",
+    "scope": "content:write:published",
+    "label": "修改已發布內容",
+    "approval": "本人核准",
+    "boundary": "`edit_post` 與 published／others 能力；先差異預覽",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B07",
+    "scope": "content:publish",
+    "label": "發佈與排程",
+    "approval": "本人核准",
+    "boundary": "對應 `publish_*`；明示時區、公開對象與排程副作用",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B08",
+    "scope": "content:unpublish",
+    "label": "已發布內容下架／轉草稿／變更公開範圍",
+    "approval": "本人核准",
+    "boundary": "目標編修權；列公開網址影響",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B09",
+    "scope": "content:restore",
+    "label": "從修訂或垃圾桶還原",
+    "approval": "本人核准",
+    "boundary": "目標／修訂權限；還原可能覆寫現況",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B10",
+    "scope": "content:trash:site",
+    "label": "授權內容移至垃圾桶",
+    "approval": "本人核准",
+    "boundary": "`delete_post`＋狀態／作者；無垃圾桶時不降級永久刪除",
+    "phase": "P2",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "B11",
+    "scope": "content:delete:permanent",
+    "label": "永久刪除指定內容／修訂",
+    "approval": "本人核准",
+    "boundary": "明示不可逆、精確 IDs 與可用備份；不准隱藏 force",
+    "phase": "P3",
+    "group": "B. 文章、頁面與其他內容"
+  },
+  {
+    "id": "C01",
+    "scope": "media:read:library",
+    "label": "授權圖庫、尺寸、metadata 與引用",
+    "approval": "讀取",
+    "boundary": "分離私人附件與公開媒體；不自動取得檔案原始位置",
+    "phase": "P2",
+    "group": "C. 媒體"
+  },
+  {
+    "id": "C02",
+    "scope": "media:upload",
+    "label": "從使用者指定來源新增媒體",
+    "approval": "依模式",
+    "boundary": "`upload_files`；URL／MIME／大小／SSRF 檢查",
+    "phase": "P2",
+    "group": "C. 媒體"
+  },
+  {
+    "id": "C03",
+    "scope": "media:metadata",
+    "label": "修改 alt、圖說、標題與指定特色圖片",
+    "approval": "依模式",
+    "boundary": "附件與關聯文章的 `edit_post`；替換既有關聯需核准",
+    "phase": "P2",
+    "group": "C. 媒體"
+  },
+  {
+    "id": "C04",
+    "scope": "media:transform",
+    "label": "產生尺寸／裁切副本",
+    "approval": "依模式",
+    "boundary": "保留原檔；覆寫原圖改走 C05",
+    "phase": "P2",
+    "group": "C. 媒體"
+  },
+  {
+    "id": "C05",
+    "scope": "media:replace",
+    "label": "替換檔案、重新關聯既有媒體",
+    "approval": "本人核准",
+    "boundary": "顯示所有引用與原檔回復方式",
+    "phase": "P3",
+    "group": "C. 媒體"
+  },
+  {
+    "id": "C06",
+    "scope": "media:delete",
+    "label": "刪除附件與檔案",
+    "approval": "本人核准",
+    "boundary": "`delete_post`；不可假設可還原，逐一列出實體檔影響",
+    "phase": "P3",
+    "group": "C. 媒體"
+  },
+  {
+    "id": "D01",
+    "scope": "taxonomy:read",
+    "label": "分類／標籤／自訂分類與關聯",
+    "approval": "讀取",
+    "boundary": "taxonomy 權限與內容可見性",
+    "phase": "P2",
+    "group": "D. 分類、導覽與留言"
+  },
+  {
+    "id": "D02",
+    "scope": "taxonomy:write",
+    "label": "新增、改名、調整分類關聯",
+    "approval": "依模式",
+    "boundary": "註冊的 manage／edit／assign terms 能力；移除關聯需核准",
+    "phase": "P2",
+    "group": "D. 分類、導覽與留言"
+  },
+  {
+    "id": "D03",
+    "scope": "taxonomy:delete",
+    "label": "刪分類／標籤或合併",
+    "approval": "本人核准",
+    "boundary": "列受影響內容、預設分類與轉址",
+    "phase": "P3",
+    "group": "D. 分類、導覽與留言"
+  },
+  {
+    "id": "D04",
+    "scope": "menus:read",
+    "label": "導覽選單、位置與項目",
+    "approval": "讀取",
+    "boundary": "核心選單／navigation 物件權限",
+    "phase": "P2",
+    "group": "D. 分類、導覽與留言"
+  },
+  {
+    "id": "D05",
+    "scope": "menus:write",
+    "label": "建立／調整／移除導覽項目",
+    "approval": "本人核准",
+    "boundary": "`edit_theme_options` 或對應控制器能力；前台預覽",
+    "phase": "P2",
+    "group": "D. 分類、導覽與留言"
+  },
+  {
+    "id": "D06",
+    "scope": "comments:read",
+    "label": "留言及審核清單",
+    "approval": "讀取",
+    "boundary": "`moderate_comments`；email／IP 預設遮罩",
+    "phase": "P2",
+    "group": "D. 分類、導覽與留言"
+  },
+  {
+    "id": "D07",
+    "scope": "comments:moderate",
+    "label": "核准、取消核准、標記垃圾訊息",
+    "approval": "依模式",
+    "boundary": "`edit_comment`／審核能力；可能通知／隱藏內容時核准",
+    "phase": "P2",
+    "group": "D. 分類、導覽與留言"
+  },
+  {
+    "id": "D08",
+    "scope": "comments:delete",
+    "label": "留言垃圾桶或永久刪除",
+    "approval": "本人核准",
+    "boundary": "兩種結果分開列示，不准自行從軟刪改成永久刪",
+    "phase": "P3",
+    "group": "D. 分類、導覽與留言"
+  },
+  {
+    "id": "E01",
+    "scope": "seo:read",
+    "label": "SEO／分享／索引／網站地圖盤點",
+    "approval": "讀取",
+    "boundary": "已驗證 SEO adapter；缺失資料標示未知",
+    "phase": "P2",
+    "group": "E. SEO 與網站設定"
+  },
+  {
+    "id": "E02",
+    "scope": "seo:write",
+    "label": "指定頁面的 SEO 文字與分享圖",
+    "approval": "依模式",
+    "boundary": "文章及外掛欄位能力；覆寫原值需核准",
+    "phase": "P2",
+    "group": "E. SEO 與網站設定"
+  },
+  {
+    "id": "E03",
+    "scope": "seo:indexing",
+    "label": "noindex、canonical、轉址、虛擬 robots 規則",
+    "approval": "本人核准",
+    "boundary": "列收錄及流量影響；不修改主機實體檔",
+    "phase": "P3",
+    "group": "E. SEO 與網站設定"
+  },
+  {
+    "id": "E04",
+    "scope": "settings:read",
+    "label": "指定非秘密設定",
+    "approval": "讀取",
+    "boundary": "`manage_options`／adapter；逐 key 白名單與遮罩",
+    "phase": "P2",
+    "group": "E. SEO 與網站設定"
+  },
+  {
+    "id": "E05",
+    "scope": "settings:write:basic",
+    "label": "標題、時區、語言等一般設定",
+    "approval": "依模式",
+    "boundary": "強型別 key 白名單；覆寫／影響公開內容時核准",
+    "phase": "P2",
+    "group": "E. SEO 與網站設定"
+  },
+  {
+    "id": "E06",
+    "scope": "settings:write:structural",
+    "label": "首頁、固定網址、註冊與討論策略",
+    "approval": "本人核准",
+    "boundary": "防鎖站、登入與 SEO 預檢；權限角色欄位不借道通過",
+    "phase": "P3",
+    "group": "E. SEO 與網站設定"
+  },
+  {
+    "id": "E07",
+    "scope": "settings:secrets",
+    "label": "設定／輪替金鑰、密碼與憑證",
+    "approval": "本人介面",
+    "boundary": "工具僅回報已設定／未設定；不交出秘密",
+    "phase": "不納入全選",
+    "group": "E. SEO 與網站設定"
+  },
+  {
+    "id": "F01",
+    "scope": "plugins:update",
+    "label": "更新指定外掛",
+    "approval": "本人核准",
+    "boundary": "`update_plugins`、來源／版本／套件身分、備份與讀回",
+    "phase": "P3",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "F02",
+    "scope": "plugins:install",
+    "label": "安裝指定來源外掛",
+    "approval": "本人核准",
+    "boundary": "`install_plugins`、站台檔案限制、套件來源；不隱含啟用",
+    "phase": "P3",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "F03",
+    "scope": "plugins:activate",
+    "label": "啟用指定外掛",
+    "approval": "本人核准",
+    "boundary": "目標 activation 權限、依賴與外部副作用",
+    "phase": "P3",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "F04",
+    "scope": "plugins:deactivate",
+    "label": "停用指定外掛",
+    "approval": "本人核准",
+    "boundary": "保護登入／安全／備份／MoeVibe；必要時交本人原生後台",
+    "phase": "P3",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "F05",
+    "scope": "plugins:delete",
+    "label": "移除指定外掛與卸載流程",
+    "approval": "本人核准",
+    "boundary": "`delete_plugins`；揭露 uninstall hooks 可能刪資料",
+    "phase": "P3",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "F06",
+    "scope": "plugins:settings",
+    "label": "修改已支援外掛的指定設定",
+    "approval": "本人核准",
+    "boundary": "adapter 名稱＋版本＋欄位白名單，不開放任意 option",
+    "phase": "P4",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "G01",
+    "scope": "themes:update",
+    "label": "更新指定佈景",
+    "approval": "本人核准",
+    "boundary": "`update_themes`；子佈景與自訂檔差異預檢",
+    "phase": "P3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G02",
+    "scope": "themes:install",
+    "label": "安裝指定佈景",
+    "approval": "本人核准",
+    "boundary": "`install_themes`；來源與套件身分",
+    "phase": "P3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G03",
+    "scope": "themes:switch",
+    "label": "切換作用中佈景",
+    "approval": "本人核准",
+    "boundary": "`switch_themes`；選單、小工具、模板預覽與回復",
+    "phase": "P3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G04",
+    "scope": "themes:delete",
+    "label": "刪除指定非作用中佈景",
+    "approval": "本人核准",
+    "boundary": "`delete_themes`；父子依賴與備份檢查",
+    "phase": "P3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G05",
+    "scope": "theme-draft:write",
+    "label": "建立／修改隔離佈景草稿與版型",
+    "approval": "依模式",
+    "boundary": "共用 G12／G13 工作區流程；保護他人草稿，正式站不變；工具擁有的未部署工作副本可依模式修改",
+    "phase": "W2",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G06",
+    "scope": "theme-draft:preview",
+    "label": "查看受限預覽",
+    "approval": "依模式",
+    "boundary": "共用 G16；查看既有結果為讀取，新 PHP 執行只在隔離 staging；不提供長效公開私密網址",
+    "phase": "W2–W3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G07",
+    "scope": "theme-draft:publish",
+    "label": "將確認的佈景草稿上線",
+    "approval": "本人核准",
+    "boundary": "共用 G17；綁定檔案摘要、模板／客製設定、備份與部署救援",
+    "phase": "W3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G08",
+    "scope": "builder:write",
+    "label": "已支援 builder 的頁面／模板編輯",
+    "approval": "本人核准",
+    "boundary": "adapter round-trip；已發布物件另需 B06，發佈另需 B07",
+    "phase": "P4",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G09",
+    "scope": "source:read",
+    "label": "來源目錄、指定原始碼與版本摘要",
+    "approval": "讀取",
+    "boundary": "一般外掛／佈景的核准路徑；排除秘密設定、token、私人上傳與原始 log",
+    "phase": "W2",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G10",
+    "scope": "snippets:stage",
+    "label": "建立未部署的 JS／CSS／PHP 程式片段",
+    "approval": "依模式",
+    "boundary": "存在不執行的開發工作區；精確差異、來源與依賴；上線經 G17 或本人原生介面",
+    "phase": "W2",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G11",
+    "scope": "source:search",
+    "label": "搜尋核准來源的文字／符號／引用",
+    "approval": "讀取",
+    "boundary": "與 G09 相同的路徑、輸出與秘密邊界；不能用搜尋偷讀排除檔案",
+    "phase": "W2",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G12",
+    "scope": "code:workspace",
+    "label": "建立／同步／查看隔離開發工作副本",
+    "approval": "依模式",
+    "boundary": "固定基準摘要；不覆蓋別人的未完成修改；同步封包不得含秘密",
+    "phase": "W2",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G13",
+    "scope": "code:patch",
+    "label": "JS／CSS／PHP 等跨檔新增、修改、搬移與刪除",
+    "approval": "依模式",
+    "boundary": "只改授權工作副本；比對基準、處理衝突、防 traversal／symlink／ZIP slip；正式變更另核准",
+    "phase": "W2",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G14",
+    "scope": "code:scaffold",
+    "label": "建立自訂外掛與子佈景骨架",
+    "approval": "依模式",
+    "boundary": "只在工作區建立；名稱／路徑不衝突，驗證入口與依賴；不隱含啟用",
+    "phase": "W2",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G15",
+    "scope": "code:validate",
+    "label": "語法、結構及預定測試",
+    "approval": "依模式",
+    "boundary": "檢查綁定工作包摘要與版本；需執行的程式只在隔離 runner，不接受任意主機命令",
+    "phase": "W2–W3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G16",
+    "scope": "code:preview",
+    "label": "產生／查看指定工作包的測試預覽",
+    "approval": "依模式",
+    "boundary": "隔離程序／資料庫／憑證；限制對外副作用；查看既有預覽為讀取",
+    "phase": "W2–W3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G17",
+    "scope": "code:deploy",
+    "label": "套用已驗證並核准的跨檔工作包",
+    "approval": "本人核准",
+    "boundary": "整包差異與來源摘要、備份、原站衝突重查、鎖、部署日誌與獨立救援；遵守 WP 檔案政策",
+    "phase": "W3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G18",
+    "scope": "code:rollback",
+    "label": "從已驗證版本回復指定程式部署",
+    "approval": "本人核准",
+    "boundary": "精確回復檔案集合；資料庫／寄信／交易不因檔案回復而還原；核准可含明確失敗復原條件",
+    "phase": "W3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G19",
+    "scope": "code:vendor-patch",
+    "label": "為既有第三方外掛／佈景準備來源補丁",
+    "approval": "依模式",
+    "boundary": "固定套件版本與補丁；只準備工作副本；套用經 G17，更新前檢查補丁衝突",
+    "phase": "W2–W3",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "G20",
+    "scope": "code:package",
+    "label": "匯出候選外掛／佈景 ZIP 與變更清單",
+    "approval": "依模式",
+    "boundary": "固定檔案白名單、來源摘要；排除秘密、log、測試資料與憑證；打包不代表已驗證／部署",
+    "phase": "W2",
+    "group": "G. 佈景、版型與開發"
+  },
+  {
+    "id": "H01",
+    "scope": "users:read",
+    "label": "使用者名稱／角色摘要",
+    "approval": "讀取",
+    "boundary": "`list_users`；預設無 email、地址等個資",
+    "phase": "P3",
+    "group": "H. 帳號與隱私"
+  },
+  {
+    "id": "H02",
+    "scope": "users:personal",
+    "label": "必要的聯絡及個人資料欄位",
+    "approval": "讀取",
+    "boundary": "逐欄授權與數量限制，禁止 hash／密碼／token",
+    "phase": "P3",
+    "group": "H. 帳號與隱私"
+  },
+  {
+    "id": "H03",
+    "scope": "users:manage",
+    "label": "建立與編修非管理帳號",
+    "approval": "本人核准",
+    "boundary": "`create_users`／`edit_user`；通知信與邀請另列副作用",
+    "phase": "P3",
+    "group": "H. 帳號與隱私"
+  },
+  {
+    "id": "H04",
+    "scope": "users:roles",
+    "label": "指定角色或 capability 變更申請",
+    "approval": "本人核准",
+    "boundary": "`promote_user` 等目標檢查；保護最後管理員與內部帳號",
+    "phase": "P3",
+    "group": "H. 帳號與隱私"
+  },
+  {
+    "id": "H05",
+    "scope": "users:delete",
+    "label": "刪除／移除帳號與內容重新歸屬",
+    "approval": "本人核准",
+    "boundary": "`delete_user`；原生後台顯示受影響文章與資料",
+    "phase": "P3",
+    "group": "H. 帳號與隱私"
+  },
+  {
+    "id": "H06",
+    "scope": "privacy:export",
+    "label": "申請匯出指定對象資料",
+    "approval": "本人核准",
+    "boundary": "原生隱私流程與對象驗證；檔案交本人，非整包交給模型",
+    "phase": "P4",
+    "group": "H. 帳號與隱私"
+  },
+  {
+    "id": "H07",
+    "scope": "privacy:erase",
+    "label": "申請指定個資抹除",
+    "approval": "本人核准",
+    "boundary": "原生 exporter／eraser 流程、留存限制與結果讀回",
+    "phase": "P4",
+    "group": "H. 帳號與隱私"
+  },
+  {
+    "id": "I01",
+    "scope": "cache:purge",
+    "label": "清除指定快取",
+    "approval": "依模式",
+    "boundary": "已驗證 cache adapter；不可改成停用安全防護",
+    "phase": "P3",
+    "group": "I. 維運與回復"
+  },
+  {
+    "id": "I02",
+    "scope": "cron:read",
+    "label": "排程清單與健康",
+    "approval": "讀取",
+    "boundary": "不回傳含秘密參數",
+    "phase": "P1",
+    "group": "I. 維運與回復"
+  },
+  {
+    "id": "I03",
+    "scope": "cron:run",
+    "label": "執行選定排程",
+    "approval": "本人核准",
+    "boundary": "固定 hook／參數／預期效果；禁止任意 hook 直通",
+    "phase": "P3",
+    "group": "I. 維運與回復"
+  },
+  {
+    "id": "I04",
+    "scope": "cron:manage",
+    "label": "調整／取消排程",
+    "approval": "本人核准",
+    "boundary": "列出漏寄、漏執行與資料影響",
+    "phase": "P3",
+    "group": "I. 維運與回復"
+  },
+  {
+    "id": "I05",
+    "scope": "core:update",
+    "label": "更新 WordPress 核心",
+    "approval": "本人核准",
+    "boundary": "`update_core`、可回復備份、相容性與更新後檢查",
+    "phase": "P3",
+    "group": "I. 維運與回復"
+  },
+  {
+    "id": "I06",
+    "scope": "backup:create",
+    "label": "建立指定備份",
+    "approval": "依模式",
+    "boundary": "已存在且授權的備份 adapter；外部儲存目的地另授權",
+    "phase": "P3",
+    "group": "I. 維運與回復"
+  },
+  {
+    "id": "I07",
+    "scope": "backup:restore",
+    "label": "從指定備份還原",
+    "approval": "本人核准",
+    "boundary": "顯示覆蓋範圍、維護時段、救援入口與驗證方式",
+    "phase": "P3",
+    "group": "I. 維運與回復"
+  },
+  {
+    "id": "I08",
+    "scope": "maintenance:toggle",
+    "label": "開關維護模式",
+    "approval": "本人核准",
+    "boundary": "有到期與獨立復原路徑，避免把自己鎖在站外",
+    "phase": "P3",
+    "group": "I. 維運與回復"
+  },
+  {
+    "id": "J01",
+    "scope": "integrations:discover",
+    "label": "查看可支援的 REST／Abilities／adapter 清單",
+    "approval": "讀取",
+    "boundary": "只列中介資料，不自動給 execution 權限",
+    "phase": "P1",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J02",
+    "scope": "integration:<id>:read",
+    "label": "已支援外掛的指定資料",
+    "approval": "讀取",
+    "boundary": "按 adapter、版本、目標及欄位授權；私人資料另加 scope",
+    "phase": "P4",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J03",
+    "scope": "integration:<id>:write",
+    "label": "已支援外掛的指定操作",
+    "approval": "依模式",
+    "boundary": "每項另分類；財務、會員權益、通知與刪除固定核准",
+    "phase": "P4",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J04",
+    "scope": "commerce:catalog",
+    "label": "商品、分類、價格與庫存操作",
+    "approval": "本人核准",
+    "boundary": "商店 adapter 與原生 API；列表更新保留未變欄位",
+    "phase": "P4",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J05",
+    "scope": "commerce:orders",
+    "label": "授權訂單讀取與狀態操作",
+    "approval": "本人核准",
+    "boundary": "個資欄位、出貨／通知副作用、原生業務驗證",
+    "phase": "P4",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J06",
+    "scope": "commerce:refund",
+    "label": "指定退款申請",
+    "approval": "本人核准",
+    "boundary": "金額／訂單／支付通路與交易政策；MCP 不收支付秘密",
+    "phase": "P4",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J07",
+    "scope": "data:reports",
+    "label": "預先定義的唯讀資料報表",
+    "approval": "讀取",
+    "boundary": "固定查詢、欄位／列數／個資限制；無任意 SQL",
+    "phase": "P4",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J08",
+    "scope": "data:migrate",
+    "label": "已登錄的資料遷移／批次取代方案",
+    "approval": "本人核准",
+    "boundary": "dry-run、完整目標快照、原生 hooks、回復限制",
+    "phase": "P5",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J09",
+    "scope": "jobs:batch",
+    "label": "授權範圍內批次與背景工作",
+    "approval": "依子項",
+    "boundary": "不增加子操作權限；批次核准固定清單與每項收據",
+    "phase": "P3",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "J10",
+    "scope": "sites:coordinate",
+    "label": "彙整多個已授權站與跨站工作",
+    "approval": "依子項",
+    "boundary": "每站獨立授權；沒有新連線或 Multisite super admin 權限",
+    "phase": "P5",
+    "group": "J. 第三方、資料與批次"
+  },
+  {
+    "id": "F07",
+    "scope": "plugins:archive",
+    "label": "封存外掛，可在後台還原",
+    "approval": "依連線執行方式",
+    "boundary": "停用並移入私有封存區；不執行解除安裝；須獨立復原環境",
+    "phase": "alpha.16",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "F08",
+    "scope": "plugins:restore",
+    "label": "還原封存外掛",
+    "approval": "依連線執行方式",
+    "boundary": "檔案雜湊核對、拒絕同名覆蓋；還原預設不啟用",
+    "phase": "alpha.16",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "F09",
+    "scope": "plugins:update:custom",
+    "label": "從 Codex 更新自行開發的外掛",
+    "approval": "依連線執行方式",
+    "boundary": "私有 ZIP 上傳、完整雜湊、版本提升、原檔復原及網站健康檢查；限既有外掛",
+    "phase": "alpha.16",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "F10",
+    "scope": "bridge:update",
+    "label": "更新 MoeVibe 連線外掛本身",
+    "approval": "本人明確授權後依執行方式",
+    "boundary": "允許替換連線與授權程式；保留既有授權紀錄，不允許停用或刪除 MoeVibe",
+    "phase": "alpha.16",
+    "group": "F. 外掛維護"
+  },
+  {
+    "id": "A05",
+    "scope": "site:admin",
+    "label": "完整網站後台管理（授權管理員權限）",
+    "approval": "依執行模式建立工作階段；後台操作依使用者交辦範圍",
+    "boundary": "單一網站；最長 60 分鐘；不可自核准 MoeVibe 授權或操作。原生後台不受 MCP 資料範圍與逐筆核准限制。",
+    "phase": "本地候選",
+    "group": "A. 網站與完整後台管理"
+  }
+]

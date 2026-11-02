@@ -1,0 +1,25 @@
+{
+  "name": "moevibe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Original draft-only WordPress and React CMS bridge for MCP clients",
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "npm run build --workspace @moevibe/site-bridge-server && npm run build --workspace @moevibe/site-bridge-react && npm run build --workspace @moevibe/site-bridge-console",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev:server": "npm run dev --workspace @moevibe/site-bridge-server",
+    "dev:console": "npm run dev --workspace @moevibe/site-bridge-console",
+    "package": "python3 scripts/package.py",
+    "test:cli": "node --test cli/test/*.test.mjs",
+    "verify:local": "python scripts/verify-local.py",
+    "dev:legacy-server": "npm run dev --workspace @moevibe/site-bridge-server",
+    "dev:legacy-console": "npm run dev --workspace @moevibe/site-bridge-console"
+  }
+}

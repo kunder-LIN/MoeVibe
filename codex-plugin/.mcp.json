@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "moevibe-local": {
+      "command": "node",
+      "args": ["cli/codex-mcp.mjs"],
+      "cwd": ".",
+      "startup_timeout_sec": 30,
+      "tool_timeout_sec": 90
+    }
+  }
+}
