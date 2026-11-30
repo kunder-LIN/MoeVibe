@@ -3,7 +3,7 @@
 require __DIR__.'/management-bootstrap.php';
 $file=dirname($fixture['wp']).'/upgrade-fixture.json';$phase=$argv[1]??'';
 if($phase==='prepare'){
-    mv_expect(in_array(MoeVibe_Store::VERSION,array('0.4.0-alpha.3','0.4.0-alpha.4','0.4.0-alpha.5','0.4.0-alpha.6','0.4.0-alpha.11','0.4.0-alpha.13','0.4.0-alpha.14','0.4.0-alpha.15','0.4.0-alpha.16','0.4.0-alpha.17','0.4.0-alpha.18'),true),'Upgrade begins from a preserved prior release: '.MoeVibe_Store::VERSION);
+    mv_expect(in_array(MoeVibe_Store::VERSION,array('0.4.0-alpha.3','0.4.0-alpha.4','0.4.0-alpha.5','0.4.0-alpha.6','0.4.0-alpha.11','0.4.0-alpha.13','0.4.0-alpha.14','0.4.0-alpha.15','0.4.0-alpha.16','0.4.0-alpha.17','0.4.0-alpha.18','0.4.0-alpha.19'),true),'Upgrade begins from a preserved prior release: '.MoeVibe_Store::VERSION);
     $settings=MoeVibe_Store::settings();update_option(MoeVibe_Store::SETTINGS,array_merge($settings,array('enabled'=>true)),false);
     $c=mv_connection(array('read','content:draft','media:upload','code:patch','code:workspace'));
     // The shared helper makes a legacy one-hour grant. Releases with persistent

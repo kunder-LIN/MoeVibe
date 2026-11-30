@@ -5,7 +5,7 @@ import { login } from './login.mjs';
 import { deviceLogin } from './device-login.mjs';
 import { uploadPluginPackage } from './plugin-upload.mjs';
 
-export const VERSION = '0.4.0-alpha.19';
+export const VERSION = '0.4.0-alpha.20';
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const site = { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$', description: 'list_sites 或 connect_site 回傳的站台別名。每次明確指定，不使用全域目前網站。' };
 const schema = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });

@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "version": "0.4.0-alpha.19",
-  "sha256": "75fe67a9187f7b390e4a0c96a7d87f8ae6c326356e9a6b62740b19895b82d02d",
-  "bytes": 38586,
+  "version": "0.4.0-alpha.20",
+  "sha256": "28dd565a4dc13a64d00e09f831d56b2f9659f3fb8143d6f476f0262662cfcec5",
+  "bytes": 38585,
   "platform": "Windows/Linux",
   "node_minimum": 24,
   "files": {
-    "moevibe.mjs": "f49ddf198577bab6c65cc5a89fabca79baf941db606d029551642bcc26e7c21b",
+    "moevibe.mjs": "d65304da2485a0ce2c94a86ef04ae1cc139bbc9c8220366ebb80debe5ef18b74",
     "lib/client.mjs": "1f7fa3271e7e2acf96ee259a2b100627fee81a51e3b7e99bec7f7fa85b0dfabc",
     "lib/login.mjs": "4a6e678524447da42ef925fe330e92593277f400342e0d9d36bb7e720c4a399a",
     "lib/plugin-upload.mjs": "359b6b91e738706753d708197326d50d06c5a88ef4aa37b5966e91597ead3acc",

@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "version": "0.4.0-alpha.19",
-  "sha256": "0a19fe004f654612a72e02f717d7250ad2f3503123fbbf504457b282477021c9",
-  "bytes": 821709,
+  "version": "0.4.0-alpha.20",
+  "sha256": "c86be0036b8076bde817fde792532b94e8325051e117e0c73bd563532642b611",
+  "bytes": 821705,
   "platform": "Windows",
   "node_minimum": 24,
   "files": {
-    "plugins/moevibe/.codex-plugin/plugin.json": "880450bb8541e623948e67fff0646a7b864cb02e185de65b1d20dd668e9cdcd2",
+    "plugins/moevibe/.codex-plugin/plugin.json": "a58a773772f6d28cf9c031804ff21de75d7bf71cd3299a7fe2aef78f17161d4c",
     "plugins/moevibe/.mcp.json": "d448c4f08c40c32dce6a4ee50a3a76348d17769bf5279032db8382e668a97079",
     "plugins/moevibe/assets/moevibe-icon.png": "dd58a3784097fb0f8653eb50d88f4c318fc010a227c91f9ecbfd32fbb152a1db",
     "plugins/moevibe/skills/connect-wordpress/SKILL.md": "b7dfbefd3fb4991ecbcc5cb80969c8da0bfdca89651c6e6e869720ffd2279dff",
     "plugins/moevibe/skills/manage-wordpress/SKILL.md": "fbef9ccefe239642e2cc93ba7126111d34d4e3451975a8b4ddaeb72029a6e88e",
-    "plugins/moevibe/cli/moevibe.mjs": "f49ddf198577bab6c65cc5a89fabca79baf941db606d029551642bcc26e7c21b",
+    "plugins/moevibe/cli/moevibe.mjs": "d65304da2485a0ce2c94a86ef04ae1cc139bbc9c8220366ebb80debe5ef18b74",
     "plugins/moevibe/cli/lib/client.mjs": "1f7fa3271e7e2acf96ee259a2b100627fee81a51e3b7e99bec7f7fa85b0dfabc",
     "plugins/moevibe/cli/lib/login.mjs": "4a6e678524447da42ef925fe330e92593277f400342e0d9d36bb7e720c4a399a",
     "plugins/moevibe/cli/lib/plugin-upload.mjs": "359b6b91e738706753d708197326d50d06c5a88ef4aa37b5966e91597ead3acc",
@@ -24,12 +24,12 @@
     "plugins/moevibe/cli/README_DOT.zh-TW.md": "9a5398492fdb758d9636478b653a79ce33d67e6642b396a7a80d223f891650a1",
     "plugins/moevibe/cli/LICENSE": "e9497a8eebe7e29e0c712c322c178345dacebb2c1f58e00385fe97b9372a75b6",
     "plugins/moevibe/cli/codex-mcp.mjs": "ee6392b566a1590ae16f32f1dd37985ff9cf8b8f7979f21b66f4ba1e9f6ca720",
-    "plugins/moevibe/cli/lib/codex-plugin.mjs": "d9de89a4bdbc1e8fd497e184341f48c020e620c8f311caf8bb56a2131d998846",
+    "plugins/moevibe/cli/lib/codex-plugin.mjs": "7584c1da61068ea588d90b31526b00f46979a520bcb5105a1efa5bdf1cc92832",
     "Install-MoeVibe.ps1": "b64e5b3bb590296625c01dbf63d65abe188d82040ebbf21e2bb72a01658289b9",
     "Install-MoeVibe.cmd": "c5182d2a173d07303bfa033fa4ae3104fb5ce107cceb4b002ca4dbfa9c6287d9",
     "Verify-MoeVibe.mjs": "34dddda866593cd7cc0dc445bf49b855b78669103811d4fad1a429592a18faf4",
     "README.zh-TW.md": "f2909d80a26b487124489ec147d8a4aa1f2c34b3412def827542e028001558fd",
     ".agents/plugins/marketplace.json": "a3a7315e40270eb4f95aa4591cfa31021499d67088b989546fd5b19deb300f65",
-    "install-manifest.json": "bcdd33b131b8a8916df1e4ad8b6fd9003a57852b5b924125d20fdc5cc50261dc"
+    "install-manifest.json": "b3768a32a6454f98ac7acbd3316cc67698424037aab2016c3381770e8b4cb528"
   }
 }

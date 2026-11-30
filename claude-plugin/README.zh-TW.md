@@ -29,4 +29,4 @@ node claude-plugin/build.mjs
 
 ## 目前範圍
 
-本套件尚未納入 `scripts/package.py` 的正式發行與 WP 後台下載；版本號跟隨 `cli/lib/codex-plugin.mjs`。
+本套件尚未納入 `scripts/package.py` 的正式發行與 WP 後台下載；版本號跟隨 `cli/lib/codex-plugin.mjs`。升版時同步 `.claude-plugin/plugin.json` 的 `version`，並讓 `build.mjs` 的 `cliFiles` 對齊 `package.py` 的 `cli_files`。

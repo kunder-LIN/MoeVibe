@@ -25,6 +25,7 @@ steps = [
     ('codex-install', ['node', 'scripts/verify-codex-plugin.mjs']),
     ('components', [sys.executable, 'scripts/verify-component-contracts.py']),
     ('wordpress', [sys.executable, 'scripts/verify-wordpress-native.py', '--architecture', '--plugin-zip', f'artifacts/moevibe-wordpress-{version}.zip']),
+    ('archived-connections', [sys.executable, 'scripts/verify-wordpress-native.py', '--archived-connections-only', '--plugin-zip', f'artifacts/moevibe-wordpress-{version}.zip']),
     ('package-identity', [sys.executable, 'scripts/verify-wordpress-package.py', '--local']),
 ]
 if args.upgrade_from:

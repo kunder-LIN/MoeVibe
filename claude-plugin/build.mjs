@@ -16,7 +16,7 @@ if (!readFileSync(join(root, 'cli/moevibe.mjs'), 'utf8').includes(`MoeVibe CLI $
 const stage = resolve(process.argv[2] || join(root, '.cache/claude-package', version));
 const pluginFiles = ['.claude-plugin/plugin.json', '.mcp.json', 'skills/connect-wordpress/SKILL.md', 'skills/manage-wordpress/SKILL.md'];
 // Same runtime allowlist as the Codex package, plus the Claude entrypoint.
-const cliFiles = ['moevibe.mjs', 'lib/client.mjs', 'lib/login.mjs', 'lib/plugin-upload.mjs', 'lib/vault.mjs', 'lib/dpapi.ps1', 'lib/codex-plugin.mjs', 'README.zh-TW.md', 'LICENSE'];
+const cliFiles = ['moevibe.mjs', 'lib/client.mjs', 'lib/login.mjs', 'lib/plugin-upload.mjs', 'lib/vault.mjs', 'lib/dpapi.ps1', 'lib/linux-vault.mjs', 'lib/linux-lock.py', 'lib/device-login.mjs', 'lib/codex-plugin.mjs', 'README.zh-TW.md', 'README_DOT.zh-TW.md', 'LICENSE'];
 const outerFiles = ['Install-MoeVibe-Claude.cmd', 'Install-MoeVibe-Claude.ps1', 'README.zh-TW.md'];
 
 rmSync(stage, { recursive: true, force: true });

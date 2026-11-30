@@ -25,7 +25,7 @@ function argumentsFor(argv) {
   }
   return { args, options };
 }
-const help = `MoeVibe CLI 0.4.0-alpha.19 · Node.js 24+ · Windows / Linux
+const help = `MoeVibe CLI 0.4.0-alpha.20 · Node.js 24+ · Windows / Linux
 node cli/moevibe.mjs <command> --site <alias> [--client codex|claude|<custom>] [--json]
   auth login --url https://example.com/mcp [--profile read-only|content|management|developer|full-access] [--device-code] [--no-browser] [--new]
   auth status | auth logout | auth forget-device

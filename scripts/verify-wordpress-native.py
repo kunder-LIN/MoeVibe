@@ -13,7 +13,9 @@ INI = CACHE / 'php.ini'
 MARIA = CACHE / 'mariadb-11.4.8-winx64' / 'bin'
 CREATE = getattr(subprocess,'CREATE_NO_WINDOW',0)
 VERSION = re.search(r'^ \* Version: ([0-9.]+(?:-[a-z0-9.]+)?)$', (ROOT/'wordpress/moeart-site-bridge.php').read_text(encoding='utf8'), re.M).group(1)
-parser=argparse.ArgumentParser();parser.add_argument('--serve',action='store_true');parser.add_argument('--architecture',action='store_true');parser.add_argument('--optimization-only',action='store_true');parser.add_argument('--plugin-zip',type=Path);parser.add_argument('--upgrade-from',type=Path);parser.add_argument('--management-only',action='store_true');parser.add_argument('--full-access-only',action='store_true');parser.add_argument('--native-admin-only',action='store_true');parser.add_argument('--updater-only',action='store_true');parser.add_argument('--integrations',action='store_true');parser.add_argument('--core-update',action='store_true');parser.add_argument('--development-only',action='store_true');parser.add_argument('--runner-config',type=Path);parser.add_argument('--php-dir',type=Path);parser.add_argument('--wordpress-zip',type=Path);args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--serve',action='store_true');parser.add_argument('--architecture',action='store_true');parser.add_argument('--optimization-only',action='store_true');parser.add_argument('--plugin-zip',type=Path);parser.add_argument('--upgrade-from',type=Path);parser.add_argument('--management-only',action='store_true');parser.add_argument('--full-access-only',action='store_true');parser.add_argument('--native-admin-only',action='store_true');parser.add_argument('--updater-only',action='store_true');parser.add_argument('--integrations',action='store_true');parser.add_argument('--core-update',action='store_true');parser.add_argument('--development-only',action='store_true');parser.add_argument('--runner-config',type=Path);parser.add_argument('--php-dir',type=Path);parser.add_argument('--wordpress-zip',type=Path)
+parser.add_argument('--archived-connections-only',action='store_true')
+args=parser.parse_args()
 if args.php_dir:
     phpdir=args.php_dir.resolve()
     if not phpdir.is_relative_to((ROOT/'.cache').resolve()):parser.error('Test PHP must be in the project cache')
@@ -139,6 +141,56 @@ try:
     if enabled_status!=302:
         print('Local enable diagnostic:',enabled_status,enabled_headers.get('Location',''),re.sub(r'<[^>]+>',' ',enabled_body)[-1200:],flush=True)
     check(enabled_status==302,'Enable MCP through authenticated backend form')
+    if args.archived_connections_only:
+        suite=[PHP,'-c',INI,ROOT/'wordpress/tests/archived-connections.php']
+        fixture=json.loads(command([*suite,'prepare']))
+        for label in fixture['checks']:check(True,label)
+        archived='connections&view=archived'
+        first,second=admin(archived),admin(archived+'&list_page=2')
+        boxes=r'<input type="checkbox" form="mv-archive-selection" name="connection_ids\[\]" value="([^"]+)">'
+        page_one,page_two=re.findall(boxes,first),re.findall(boxes,second)
+        check(len(page_one)==12 and len(page_two)==5 and set(page_one+page_two)==set(fixture['ids']),'Two archive pages offer exactly the 17 owner records for selection')
+        check('value="all"' in second and '全部 17 筆封存連線' in second and '還原顯示' in second,'The last page offers whole-list deletion and individual restore')
+        check('mv-archive-selection' not in admin('connections')+admin('connections&view=inactive'),'Bulk deletion controls appear only in the archived authorized connections tab')
+
+        def review(scope,ids=()):
+            return admin(archived+'&'+urlencode({'list_page':2,'review_removal':scope,'connection_ids[]':ids},doseq=True))
+        def submission(page,scope,ids=()):
+            token=re.search(r'name="archive_selection_nonce" value="([^"]+)"',page).group(1)
+            return {'removal_scope':scope,'connection_ids[]':ids,'list_page':2,'archive_selection_nonce':token,'confirm_removal':'1'}
+        for bad_ids in ([],[page_two[0],fixture['active']],[page_two[0],fixture['inactive']],[page_two[0],fixture['foreign']]):
+            check('name="archive_selection_nonce"' not in review('selected',bad_ids),'Empty or ineligible selections cannot advance to confirmation')
+        selected=fixture['ids'][:2]
+        selection=review('selected',selected)
+        check('確認永久刪除 2 筆' in selection and all(key in selection for key in selected),'Selected review identifies the exact two records')
+        fields=submission(selection,'selected',selected)
+        delete='delete_archived_connections'
+        check(control(delete,{**fields,'confirm_removal':''})[0]==400,'A valid preview alone cannot confirm deletion')
+        check(control(delete,{**fields,'archive_selection_nonce':''})[0]==400,'Deletion requires the confirmation for this selection')
+        check(control(delete,fields,csrf='invalid')[0]==403,'Deletion requires the owner CSRF nonce')
+        check(control(delete,{**fields,'connection_ids[]':[selected[0],fixture['ids'][2]]})[0]==400,'Changing the selected set invalidates confirmation')
+        s,h,_=control(delete,fields,csrf=nonce(selection))
+        check(s==302 and 'deleted_connections=2' in h['Location'],'Confirmed selection deletes exactly the two reviewed grants')
+        check(control(delete,fields)[0]==400,'Replaying a completed confirmation does not repeat deletion')
+
+        skipped=fixture['ids'][-1]
+        bulk=review('all')
+        check('確認永久刪除 15 筆' in bulk and 'name="connection_ids[]"' not in bulk,'Whole-list review spans both pages without posting an unbounded ID list')
+        all_fields=submission(bulk,'all')
+        check(control('unarchive_connection',{'id':skipped})[0]==302,'Another tab can restore one reviewed archive')
+        check(control(delete,all_fields)[0]==400 and '確認永久刪除 14 筆' in review('all'),'A changed archive set stops the entire original batch')
+        check(control('archive_connection',{'id':skipped})[0]==302,'The restored test grant can be archived again')
+        fresh=review('all')
+        s,h,_=control(delete,submission(fresh,'all'),csrf=nonce(fresh))
+        check(s==302 and 'deleted_connections=15' in h['Location'],'Fresh whole-list confirmation deletes all remaining records across pages')
+        s,_,body=request(h['Location'].removeprefix(url),client=owner)
+        check(s==200 and '已刪除 15 筆封存連線' in body and '尚無封存紀錄' in body,'The last-page redirect shows an empty archive and its receipt')
+        verified=json.loads(command([*suite,'verify'],input=json.dumps(fixture).encode()))
+        for label in verified['checks']:check(True,label)
+        report['passed']=len(report['checks'])
+        (run/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+        print(json.dumps({'passed':report['passed'],'run':str(run)}),flush=True)
+        sys.exit(0)
     if args.updater_only or args.full_access_only or args.architecture:
         updates_page=admin('updates')
         check('未設定更新來源' in updates_page and 'name="automatic" value="1" checked' not in updates_page,'Update page starts unconfigured with automatic installation off')

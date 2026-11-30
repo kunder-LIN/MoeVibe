@@ -16,6 +16,10 @@
 .mv-stats>a:hover{border-color:var(--mv-accent)}
 .mv-app details.mv-card{margin-top:0}.mv-app details.mv-card>summary{font-size:16px;color:var(--mv-ink)}
 .mv-app .mv-connection{padding:0;margin:12px 0;border-color:var(--mv-border);overflow:clip}
+.mv-archived-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px;margin:12px 0}
+.mv-archived-row>label{display:flex;align-items:center;justify-content:center;min-width:32px;min-height:48px;margin-top:12px;cursor:pointer}
+.mv-archived-row>label input{margin:0}
+.mv-app .mv-archived-row>.mv-connection{margin:0}
 .mv-connection>summary{display:flex;align-items:center;gap:18px;padding:16px 18px;list-style:none;background:#fff;min-height:88px}
 .mv-connection>summary::-webkit-details-marker{display:none}
 .mv-connection>summary:hover{background:#faf9fd}.mv-connection[open]>summary{border-bottom:1px solid var(--mv-border);background:#faf9fd}
