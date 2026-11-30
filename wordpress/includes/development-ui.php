@@ -13,10 +13,11 @@ final class MoeVibe_Development_UI {
             $revision=is_string($_POST['revision']??null)?wp_unslash($_POST['revision']):'';
             MoeVibe_Store::lock(function()use($command,$id,$revision){
                 $r=MoeVibe_Store::get('workspace',$id);if(!$r||(int)$r['owner_id']!==get_current_user_id()){throw new RuntimeException('Workspace unavailable.');}
-                $c=MoeVibe_Store::get('connection',$r['connection_id']);if(!$c||(int)$c['owner_id']!==get_current_user_id()){throw new RuntimeException('Workspace connection unavailable.');}
-                // The logged-in owner may manage their own retained drafts even
-                // after narrowing the AI connection's source range.
-                $w=MoeVibe_Store::open($r['data']['sealed']);$c['data']['data_limits']['source_targets'][]=$w['target'];
+                $connection=MoeVibe_Store::get('connection',$r['connection_id']);
+                if($r['connection_id']===''||($connection&&(int)$connection['owner_id']!==get_current_user_id())){throw new RuntimeException('Workspace connection unavailable.');}
+                // The owner can trash or restore this single retained workspace after deleting its grant.
+                $w=MoeVibe_Store::open($r['data']['sealed']);
+                $c=array('id'=>$r['connection_id'],'owner_id'=>$r['owner_id'],'subject_id'=>$r['subject_id'],'data'=>array('data_limits'=>array('source_targets'=>array($w['target']))));
                 MoeVibe_Development::transition($c,$id,$revision,$command==='workspace_restore');
             },'workspace:'.$id);return;
         }

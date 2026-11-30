@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MoeVibe
  * Description: Self-hosted MCP for AI clients, with WordPress login, scoped connections and human approval for important deletions.
- * Version: 0.4.0-alpha.19
+ * Version: 0.4.0-alpha.20
  * Update URI: false
  * Requires at least: 6.5
  * Requires PHP: 8.2

@@ -19,7 +19,7 @@ final class MoeVibe_Admin {
         wp_enqueue_style('moevibe-brand',plugins_url('../assets/brand.css',__FILE__),array(),MoeVibe_Store::VERSION);
         if (!str_contains($hook,'moeart-site-bridge')) { return; }
         wp_enqueue_style('moevibe-admin',plugins_url('../assets/admin.css',__FILE__),array(),MoeVibe_Store::VERSION);
-        wp_enqueue_style('moevibe-admin-compact',plugins_url('../assets/admin-compact.css',__FILE__),array('moevibe-admin'),MoeVibe_Store::VERSION);
+        wp_enqueue_style('moevibe-admin-compact',plugins_url('../assets/admin-compact.css',__FILE__),array('moevibe-admin'),MoeVibe_Store::VERSION.'.'.filemtime(dirname(__DIR__).'/assets/admin-compact.css'));
         wp_enqueue_script('moevibe-admin',plugins_url('../assets/admin.js',__FILE__),array(),MoeVibe_Store::VERSION,true);
     }
     private static function url($tab='overview') { return admin_url('admin.php?page=moeart-site-bridge&tab='.$tab); }
@@ -44,7 +44,7 @@ final class MoeVibe_Admin {
         if ($origin!=='' && $origin!==$expected) { wp_die('來源不符。','MoeVibe',array('response'=>403)); }
         $command=is_string($_POST['command'] ?? null)?wp_unslash($_POST['command']):'';
         $id=is_string($_POST['id'] ?? null)?wp_unslash($_POST['id']):'';
-        $tab='overview';
+        $tab='overview';$deleted_count=0;
         try {
             if ($command==='consent') {
                 if (!MoeVibe_Store::ready()) { throw new RuntimeException('MCP 尚未啟用。'); }
@@ -61,6 +61,12 @@ final class MoeVibe_Admin {
                 MoeVibe_HTTP::psr($response);
             } elseif (in_array($command,array('updates_save','updates_check','updates_install'),true)) {
                 MoeVibe_Updater::control($command);$tab='updates';
+            } elseif ($command==='delete_archived_connections') {
+                if(($_POST['confirm_removal']??'')!=='1'){throw new MoeVibe_Archive_Exception('請先核對連線清單，再按確認刪除。');}
+                $scope=is_string($_POST['removal_scope']??null)?wp_unslash($_POST['removal_scope']):'';
+                $nonce=is_string($_POST['archive_selection_nonce']??null)?wp_unslash($_POST['archive_selection_nonce']):'';
+                $deleted_count=MoeVibe_Store::delete_archived_connections(get_current_user_id(),$scope,wp_unslash($_POST['connection_ids']??array()),$nonce);
+                $tab='connections';
             } elseif(in_array($command,array('archive_restore','archive_purge','archive_reconcile'),true)) {
                 if($command==='archive_purge'&&($_POST['confirm_purge']??'')!=='1'){throw new RuntimeException('請確認永久刪除封存檔案。');}
                 $revision=is_string($_POST['revision']??null)?$_POST['revision']:'';
@@ -133,6 +139,7 @@ final class MoeVibe_Admin {
                 $view=is_string($_POST['view']??null)&&in_array($_POST['view'],array('active','inactive','archived'),true)?$_POST['view']:'active';
                 if($command==='revoke'){$view='inactive';}
                 if($command==='archive_inactive'||$command==='archive_connection'){$view='archived';}
+                if($command==='delete_archived_connections'){$view='archived';$return.='&deleted_connections='.$deleted_count;}
                 if($command==='unarchive_connection'){$view='inactive';}
                 $return.='&view='.$view.'&list_page='.max(1,(int)($_POST['list_page']??1));
                 if(in_array($command,array('policy','rename_connection'),true)){$return.='#connection-'.rawurlencode($id);}
@@ -155,7 +162,10 @@ final class MoeVibe_Admin {
         echo '</nav>';
         $sub=$main==='connections'?array('connections'=>'已授權連線','codex'=>'Codex 快速連線','connect'=>'新增遠端連線','cli'=>'CLI 與本機 MCP'):($main==='environment'?array('environment'=>'環境與控制','updates'=>'外掛更新','legacy'=>'舊版橋接'):array());
         if($sub){echo '<nav class="mv-subnav" aria-label="'.esc_attr($main==='connections'?'連線管理':'設定').'">';foreach($sub as $key=>$label){echo '<a href="'.esc_url(self::url($key)).'"'.($tab===$key?' aria-current="page"':'').'>'.esc_html($label).'</a>';}echo '</nav>';}
-        if(isset($_GET['saved'])){echo '<div class="notice notice-success inline"><p>設定已儲存／操作已處理。請依下方狀態確認執行結果。</p></div>';}
+        if(isset($_GET['saved'])){
+            $count=$tab==='connections'?absint($_GET['deleted_connections']??0):0;
+            echo '<div class="notice notice-success inline"><p>'.($count?'已刪除 '.$count.' 筆封存連線。':'設定已儲存／操作已處理。請依下方狀態確認執行結果。').'</p></div>';
+        }
         if(in_array($tab,array('overview','environment'),true)&&($notice=MoeVibe_Site::seo_notice())){echo '<div class="mv-callout is-warning" role="status">'.esc_html($notice).'</div>';}
         try {
             match($tab){'overview'=>self::overview(),'connect'=>self::connect(),'codex'=>MoeVibe_Codex::page(),'cli'=>MoeVibe_CLI::page(),'connections'=>self::connections(),'approvals'=>self::approvals(),'development'=>MoeVibe_Development_UI::development(),'archives'=>self::archives(),'environment'=>self::settings(),'updates'=>MoeVibe_Updater::page(),'activity'=>self::activity(),'legacy'=>self::legacy()};
@@ -256,6 +266,33 @@ final class MoeVibe_Admin {
         echo '<section class="mv-card"><h2>連接你的 AI 助手</h2><p>此頁設定遠端 MCP。要從電腦使用命令列或本機 MCP，可前往 <a href="'.esc_url(self::url('cli')).'">CLI 與本機 MCP</a>，下載此外掛內附的 CLI。</p>';self::endpoint_card();
         echo '<div class="mv-grid"><article><h3>Codex 桌面版</h3><ol><li>打開「設定 → MCP 伺服器 → 新增伺服器」。</li><li>選擇 HTTP／Streamable HTTP，名稱填 MoeVibe，貼上上方網址。</li><li>儲存後啟動登入授權，在網站確認本次連線。</li></ol></article><article><h3>Claude 桌面版</h3><ol><li>打開「自訂 → 連接器 → 新增自訂連接器」。</li><li>選擇網頁／遠端連線，名稱填 MoeVibe，貼上上方網址。</li><li>完成登入，回到 WordPress 核准權限。</li></ol></article></div><p class="mv-muted">客戶端版本可能使用不同的選單名稱。Claude 遠端連接器由雲端連入，網站必須有外部可達的 HTTPS 網址。不要填 127.0.0.1。</p><div class="mv-callout">連好後可以先問：「請讀取 MoeVibe 的網站資訊與目前權限。」授權時選擇工作用途，即可一次套用該站可用的整組權限。</div><details><summary>進階：標準授權資訊</summary><p>授權伺服器：<code>'.esc_html(MoeVibe_HTTP::issuer()).'</code></p><p>使用 OAuth Authorization Code + PKCE（S256）；不需要手動輸入網站帳號密碼或共用 API Key。</p></details></section>';
     }
+    private static function connection_label($row) {
+        $label=$row['data']['owner_label']??'';
+        return $label!==''?$label:($row['data']['label']??'未命名客戶端');
+    }
+    private static function review_archived_removal($page) {
+        $back=add_query_arg(array('view'=>'archived','list_page'=>$page),self::url('connections'));
+        $scope=is_string($_GET['review_removal']??null)?wp_unslash($_GET['review_removal']):'';
+        echo '<section class="mv-card"><h2>核對要刪除的封存連線</h2>';
+        try{
+            $rows=MoeVibe_Store::archived_removal_selection(get_current_user_id(),$scope,wp_unslash($_GET['connection_ids']??array()));
+        }catch(MoeVibe_Archive_Exception $error){
+            echo '<p>'.esc_html($error->getMessage()).'</p><a class="button" href="'.esc_url($back).'">返回已封存</a></section>';return;
+        }
+        echo '<p>以下 '.count($rows).' 筆連線將從已授權連線清單永久刪除。草稿、服務帳號與操作紀錄會保留，這些連線待核准的操作會取消。</p><ul class="ul-disc">';
+        foreach($rows as $row){
+            echo '<li><strong>'.esc_html(self::connection_label($row)).'</strong> · 帳號 #'.(int)$row['subject_id'].' · '.(MoeVibe_Store::connection_state($row)==='revoked'?'已撤銷':'已到期').'</li>';
+        }
+        echo '</ul>';
+        self::form('delete_archived_connections',array('removal_scope'=>$scope,'view'=>'archived','list_page'=>$page));
+        if($scope==='selected'){
+            foreach($rows as $row){echo '<input type="hidden" name="connection_ids[]" value="'.esc_attr($row['id']).'">';}
+        }
+        wp_nonce_field(MoeVibe_Store::archived_removal_action($scope,$rows),'archive_selection_nonce',false);
+        echo '<div class="mv-actions"><a class="button" href="'.esc_url($back).'">取消</a>';
+        self::button('確認永久刪除 '.count($rows).' 筆','secondary','name="confirm_removal" value="1"');
+        echo '</div></form></section>';
+    }
     private static function connections() {
         $view=is_string($_GET['view']??null)&&in_array($_GET['view'],array('active','inactive','archived'),true)?$_GET['view']:'active';
         $groups=array('active'=>array(),'inactive'=>array(),'archived'=>array());
@@ -264,18 +301,29 @@ final class MoeVibe_Admin {
             $key=$row['display_state']==='active'?'active':(!empty($row['data']['archived_at'])?'archived':'inactive');$groups[$key][]=$row;
         }
         $total=count($groups[$view]);$pages=max(1,(int)ceil($total/12));$page=min($pages,max(1,(int)($_GET['list_page']??1)));$rows=array_slice($groups[$view],($page-1)*12,12);
+        if($view==='archived'&&isset($_GET['review_removal'])){self::review_archived_removal($page);return;}
         echo '<section class="mv-card"><div class="mv-row"><div><h2>已授權連線</h2><p class="mv-muted">每個連線獨立授權。展開一筆，即可檢查與調整設定。</p></div><a class="button button-primary" href="'.esc_url(self::url('connect')).'">新增連線</a></div><div class="mv-toolbar"><nav class="mv-filters" aria-label="連線狀態">';
         foreach(array('active'=>'有效','inactive'=>'已失效','archived'=>'已封存')as $key=>$label){echo '<a href="'.esc_url(add_query_arg('view',$key,self::url('connections'))).'"'.($view===$key?' aria-current="page"':'').'>'.esc_html($label).' <span>'.count($groups[$key]).'</span></a>';}
         echo '</nav><button class="button" type="button" data-collapse="connections">全部收合</button></div>';
         if($view==='inactive'){echo '<p class="mv-muted">已撤銷或到期的連線可封存。草稿、服務帳號與操作紀錄會保留。</p>';if($rows){self::form('archive_inactive');echo '<button class="button">封存所有已撤銷／到期連線</button></form>';}}
-        if($view==='archived'){echo '<p class="mv-muted">封存只整理列表；還原顯示不會重新啟用授權。</p>';}
+        if($view==='archived'){
+            if($total){echo '<p class="mv-muted">展開連線可選「還原顯示」，將紀錄移回「已失效」。</p>';}
+            $removable=count(array_filter($groups['archived'],fn($row)=>in_array($row['display_state'],array('revoked','expired'),true)));
+            if($removable){
+                echo '<form id="mv-archive-selection" method="get" action="'.esc_url(admin_url('admin.php')).'"><input type="hidden" name="page" value="moeart-site-bridge"><input type="hidden" name="tab" value="connections"><input type="hidden" name="view" value="archived"><input type="hidden" name="list_page" value="'.$page.'">';
+                echo '<p class="mv-muted">勾選本頁的連線，或選擇全部封存連線。下一步會列出要刪除的帳號供你確認。</p><div class="mv-actions">';
+                self::button('刪除勾選的連線…','secondary','name="review_removal" value="selected"');
+                self::button('刪除全部 '.$removable.' 筆封存連線…','secondary','name="review_removal" value="all"');
+                echo '</div></form>';
+            }
+        }
         if(!$rows){echo '<div class="mv-empty"><h3>'.($view==='active'?'目前沒有有效連線':($view==='inactive'?'沒有待整理的失效連線':'尚無封存紀錄')).'</h3><p>'.($view==='active'?'選擇新增連線，或查看其他狀態。':'連線紀錄會依狀態保留在各分頁。').'</p></div>';}
         $state_names=array('active'=>'有效','revoked'=>'已撤銷','expired'=>'已到期','owner_unavailable'=>'站長權限失效','account_unavailable'=>'服務帳號失效','unavailable'=>'無法使用');
         $purpose_names=array('read-only'=>'查看與診斷','content'=>'內容經營','management'=>'網站管理','developer'=>'進階','full-access'=>'最高權限','custom'=>'自訂用途');
         $mode_names=array('ask'=>'要求核准','auto'=>'協助準備','full'=>'自動準備（舊模式）','autonomous'=>'直接執行（刪除仍確認）');
         foreach($rows as $row){
             $data=$row['data'];$state=$row['display_state'];$active=$state==='active';$fields=array('id'=>$row['id'],'view'=>$view,'list_page'=>$page);
-            $label=$data['owner_label']??'';$label=$label!==''?$label:($data['label']??'未命名客戶端');
+            $label=self::connection_label($row);
             $generic=($data['label']??'')==='MoeVibe CLI + local MCP';
             $handoff=$data['handoff']??array();$state_label=$state_names[$state];$handoff_message='';
             if($active&&($handoff['status']??'')==='awaiting_exchange'){
@@ -288,6 +336,10 @@ final class MoeVibe_Admin {
             }
             $desired=$data['desired_scopes']??$data['scopes'];
             $missing=$active?array_merge(array_diff($desired,$data['max_scopes']??$data['scopes']),array_diff(MoeVibe_Registry::snapshot($desired)['actions'],$data['max_permission_snapshot']['actions']??MoeVibe_Registry::approved_actions($row))):array();
+            $selectable=$view==='archived'&&in_array($state,array('expired','revoked'),true);
+            if($selectable){
+                echo '<div class="mv-archived-row"><label><input type="checkbox" form="mv-archive-selection" name="connection_ids[]" value="'.esc_attr($row['id']).'"><span class="screen-reader-text">選取 '.esc_html($label).' 帳號 #'.(int)$row['subject_id'].'</span></label>';
+            }
             echo '<details class="mv-connection" id="connection-'.esc_attr($row['id']).'" data-connection><summary><span class="mv-identity"><span class="mv-avatar" aria-hidden="true">AI</span><span><strong>'.esc_html($label).'</strong><small>帳號 #'.(int)$row['subject_id'].($generic?' · 舊版未指定客戶端':'').'</small></span></span><span class="mv-summary-purpose">'.esc_html($purpose_names[$data['profile']['id']??'custom']??'自訂用途').'<small>'.esc_html($mode_names[$data['mode']]??'要求核准').' · '.count($data['scopes']).' 種權限</small></span><span class="mv-summary-expiry">'.esc_html($row['expires_at']?'到期 '.wp_date('Y-m-d',(int)$row['expires_at']):'長期有效・直到撤銷').'</span><span class="mv-pill '.($active?($handoff_message?'is-warning':'is-active-state'):'').'">'.esc_html($state_label).'</span>'.($missing?'<span class="mv-pill is-warning">有新功能可授權</span>':'').'<span class="mv-dirty" hidden>尚未儲存</span><span class="mv-chevron" aria-hidden="true">⌄</span></summary><div class="mv-connection-body">';
             if($handoff_message){echo '<div class="mv-callout is-warning">'.esc_html($handoff_message).'</div>';}
             echo '<details class="mv-custom"><summary>連線資訊與期限</summary><dl class="mv-detail"><dt>客戶端自報名稱</dt><dd>'.esc_html($data['label']??'未提供').'</dd><dt>連線識別碼</dt><dd><code>'.esc_html($row['id']).'</code></dd><dt>OAuth 客戶端識別碼</dt><dd><code>'.esc_html($data['client_id']).'</code></dd><dt>連線有效期限</dt><dd>'.esc_html($row['expires_at']?wp_date('Y-m-d H:i',(int)$row['expires_at']):'長期有效，直到你撤銷').'</dd></dl><p class="mv-muted">長期授權不會因閒置自動到期。存取憑證為 15 分鐘，由客戶端在背景自動續期。撤銷、帳號停用或安全檢查失敗會停止存取。</p></details>';
@@ -301,6 +353,7 @@ final class MoeVibe_Admin {
             if(!empty($data['archived_at'])){self::form('unarchive_connection',$fields);self::button('還原顯示','secondary');echo '</form>';}
             elseif(in_array($state,array('expired','revoked'),true)){self::form('archive_connection',$fields);self::button('封存紀錄','secondary');echo '</form>';}
             echo '</div></div></details>';
+            if($selectable){echo '</div>';}
         }
         self::pagination('connections',$page,$pages,array('view'=>$view));self::roadmap();echo '</section>';
     }

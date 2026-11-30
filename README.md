@@ -1,15 +1,21 @@
 # MoeVibe
 
-WordPress 的 AI 管理與開發橋接外掛，提供 MCP、OAuth、依用途授權、操作收據、程式草稿與備份回復。WordPress 外掛、CLI 與 Codex 配套目前版本為 **0.4.0-alpha.19**。
+WordPress 的 AI 管理與開發橋接外掛，提供 MCP、OAuth、依用途授權、操作收據、程式草稿與備份回復。WordPress 外掛、CLI 與 Codex 配套目前版本為 **0.4.0-alpha.20**。
 
 ## 安裝
 
-從 [GitHub Releases](https://github.com/kunder-LIN/MoeVibe/releases) 下載 `moevibe-wordpress-0.4.0-alpha.19.zip`，在 WordPress 的外掛上傳頁安裝。GitHub 自動產生的 Source code ZIP 是開發原始碼，不能直接當 WordPress 外掛安裝。
+在 WordPress 的外掛上傳頁安裝 `moevibe-wordpress-0.4.0-alpha.20.zip`。[下載 MoeVibe 發行套件](https://github.com/kunder-LIN/MoeVibe/releases)
 
 - WordPress 外掛目錄及主檔維持 `moeart-site-bridge/moeart-site-bridge.php`，以保留既有資料及相容性識別。
-- Codex 使用 `moevibe-codex-0.4.0-alpha.19.zip`，完整解壓後執行內附安裝器。
-- CLI 使用 `moevibe-cli-0.4.0-alpha.19.zip`，需要 Node.js 24 或更新版本。
+- Codex 使用 `moevibe-codex-0.4.0-alpha.20.zip`，完整解壓後執行內附安裝器。
+- CLI 使用 `moevibe-cli-0.4.0-alpha.20.zip`，需要 Node.js 24 或更新版本。
 - 更新前先備份。舊連線不會自動取得新增權限；增加權限仍需站長本人同意。
+
+## 批次刪除已封存的連線
+
+在「AI 連線 → 已授權連線 → 已封存」勾選本頁的連線，或選擇全部分頁的封存連線。核對每筆名稱與帳號後，按「確認永久刪除」。可刪除的紀錄限於本人已封存且已到期或撤銷的連線。
+
+刪除會取消這些連線待核准的操作，保留草稿、服務帳號與操作紀錄。如果核對期間有人還原了其中一筆，網站會要求重新核對整批清單。
 
 ## GitHub 自動更新
 
@@ -31,7 +37,7 @@ python scripts/package.py
 
 真實 WordPress 測試需要隔離的本機 runtime；請先閱讀 [本地隔離測試說明](docs/LOCAL-ISOLATED-TEST.zh-TW.md)。不可將測試 fixture、帳密或正式資料加入儲存庫。發布新的 Release 時，先建立 draft，上傳 WordPress ZIP 和版本專用 checksums JSON，確認齊全後才發布；已發布版本的資產不覆寫。
 
-## 本版驗證
+## alpha.19 驗證紀錄
 
 alpha.19 完整本地驗證 10 個步驟通過，包含 908 項真實 WordPress 檢查。最後一項 UI 錯誤提示修正後，精確發行 ZIP 再通過 88 項專項檢查，其中 GitHub 更新器 55 項。這兩組不能相加當作不重複功能數量。CLI 90 項中 87 通過、3 項 Linux 專項在 Windows 跳過。
 

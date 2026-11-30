@@ -5,7 +5,7 @@ final class MoeVibe_Rate_Exception extends RuntimeException {}
 
 /** Durable records, short policy locks and separately named execution locks. */
 final class MoeVibe_Store {
-    const VERSION = '0.4.0-alpha.19';
+    const VERSION = '0.4.0-alpha.20';
     const SETTINGS = 'moevibe_mcp_settings_v1';
     public static function table() { global $wpdb; return $wpdb->prefix . 'moevibe_records'; }
     public static function install() {
@@ -161,6 +161,62 @@ final class MoeVibe_Store {
         $data=$row['data'];$data['archived_at']=$archive?time():0;
         self::update('connection',$id,array('data'=>$data));
         self::audit($archive?'connection.archived':'connection.unarchived',$id);
+    }
+    public static function archived_removal_selection($owner_id,$scope,$ids) {
+        if(!in_array($scope,array('selected','all'),true)){
+            throw new MoeVibe_Archive_Exception('請返回已封存分頁重新選取連線。');
+        }
+        $selected=array();
+        if($scope==='selected'){
+            if(!is_array($ids)||!$ids){throw new MoeVibe_Archive_Exception('請先勾選要刪除的連線。');}
+            foreach($ids as $id){
+                if(!is_string($id)||$id===''||strlen($id)>96){throw new MoeVibe_Archive_Exception('選取的連線無效，請重新勾選。');}
+                $selected[$id]=true;
+            }
+        }
+        $targets=array();
+        foreach(self::rows_for('connection',$owner_id,0,0,array('archived'=>true)) as $row){
+            if($scope==='selected'&&!isset($selected[$row['id']])){continue;}
+            if(in_array(self::connection_state($row),array('revoked','expired'),true)){$targets[]=$row;}
+        }
+        if(!$targets||($scope==='selected'&&count($targets)!==count($selected))){
+            throw new MoeVibe_Archive_Exception('封存清單已變更，請返回已封存分頁重新核對。');
+        }
+        return $targets;
+    }
+    public static function archived_removal_action($scope,$rows) {
+        $snapshot=array();
+        foreach($rows as $row){
+            $snapshot[$row['id']]=array($row['owner_id'],$row['subject_id'],$row['status'],$row['expires_at'],$row['data']['archived_at'],
+                $row['data']['owner_label']??'',$row['data']['label']??'');
+        }
+        ksort($snapshot,SORT_STRING);
+        return 'moevibe_delete_archived_'.$scope.'_'.hash('sha256',wp_json_encode($snapshot));
+    }
+    /** The owner reviews a specific set, even when it spans multiple pages. */
+    public static function delete_archived_connections($owner_id,$scope,$ids,$review_nonce) {
+        return self::lock(function() use($owner_id,$scope,$ids,$review_nonce){
+            global $wpdb;
+            if(!self::transactional()||$wpdb->query('START TRANSACTION')===false){throw new RuntimeException('Connection removal transaction unavailable.');}
+            try{
+                $rows=self::archived_removal_selection($owner_id,$scope,$ids);
+                if(!wp_verify_nonce($review_nonce,self::archived_removal_action($scope,$rows))){
+                    throw new MoeVibe_Archive_Exception('封存清單已變更或確認頁已過期，請重新核對後再刪除。');
+                }
+                foreach($rows as $row){
+                    $deleted=$wpdb->query($wpdb->prepare(
+                        "DELETE FROM %i WHERE kind='connection' AND owner_id=%d AND id=%s AND status=%s AND expires_at=%d
+                         AND JSON_EXTRACT(data,'$.archived_at')=%d",
+                        self::table(),$owner_id,$row['id'],$row['status'],$row['expires_at'],$row['data']['archived_at']
+                    ));
+                    if($deleted!==1){throw new MoeVibe_Archive_Exception('封存清單已變更，請重新核對後再刪除。');}
+                    self::cancel_pending($row['id']);
+                    self::audit('connection.deleted',$row['id']);
+                }
+                if($wpdb->query('COMMIT')===false){throw new RuntimeException('Connection removal commit unavailable.');}
+                return count($rows);
+            }catch(Throwable $error){$wpdb->query('ROLLBACK');throw $error;}
+        });
     }
     public static function lock($callback, $resource = null) {
         global $wpdb;
